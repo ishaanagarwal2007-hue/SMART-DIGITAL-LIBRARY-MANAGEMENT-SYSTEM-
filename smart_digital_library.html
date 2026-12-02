@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Digital Library Management System</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,Segoe UI,Arial,sans-serif;background:#f6f8fc;color:#172033}
+button,input{font:inherit}
+button{cursor:pointer;border:0}
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex}
+
+/* Login */
+.login{background:#f6f8fc}
+.login-left{width:52%;background:linear-gradient(145deg,#18266f,#5146d9);color:white;padding:58px 7%;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.login-left:after{content:"";position:absolute;width:480px;height:480px;border-radius:50%;background:rgba(255,255,255,.06);right:-170px;bottom:-180px}
+.brand{font-weight:800;font-size:18px;letter-spacing:.3px}
+.brand span{display:block;font-size:10px;letter-spacing:2px;opacity:.7;margin-top:3px}
+.hero{position:relative;z-index:1;margin-top:60px}
+.hero small{letter-spacing:3px;font-weight:700;font-size:10px;opacity:.75}
+.hero h1{font-size:54px;line-height:1.02;max-width:600px;margin:14px 0 18px}
+.hero p{max-width:470px;line-height:1.7;opacity:.82}
+.book-visual{font-size:80px;position:relative;z-index:1}
+.login-right{width:48%;display:flex;align-items:center;justify-content:center;padding:40px}
+.login-card{width:100%;max-width:430px;background:white;padding:42px;border-radius:22px;box-shadow:0 20px 60px rgba(25,35,70,.08)}
+.login-card .eyebrow{font-size:10px;letter-spacing:3px;color:#5146d9;font-weight:800}
+.login-card h2{font-size:30px;margin:8px 0 8px}
+.muted{color:#718096;font-size:14px}
+.form{margin-top:30px}
+label{display:block;font-size:13px;font-weight:700;margin:18px 0 8px}
+input{width:100%;padding:14px 15px;border:1px solid #dce2ee;border-radius:10px;outline:none}
+input:focus{border-color:#5146d9;box-shadow:0 0 0 3px rgba(81,70,217,.1)}
+.primary{background:#5146d9;color:white;padding:14px 20px;border-radius:10px;font-weight:700;width:100%;margin-top:22px}
+.primary:hover{filter:brightness(.95)}
+.text-link{color:#5146d9;font-size:12px;font-weight:700}
+.login-row{display:flex;justify-content:space-between;margin:10px 0}
+.divider{text-align:center;color:#a0aec0;font-size:11px;margin:25px 0}
+.outline{background:white;border:1px solid #dce2ee;padding:13px 20px;border-radius:10px;width:100%;font-weight:700}
+
+/* App */
+.app{background:#f6f8fc}
+.sidebar{width:245px;background:#fff;border-right:1px solid #e7ebf3;padding:28px 18px;position:fixed;left:0;top:0;bottom:0}
+.sidebar .brand{color:#26326f;margin:0 12px 38px}
+.nav{display:flex;flex-direction:column;gap:6px}
+.nav button{background:transparent;text-align:left;padding:12px 14px;border-radius:10px;color:#647086;font-weight:600}
+.nav button.active,.nav button:hover{background:#eeedff;color:#5146d9}
+.main{margin-left:245px;width:calc(100% - 245px);padding:30px 42px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:34px}
+.topbar h2{font-size:24px}
+.profile{display:flex;align-items:center;gap:10px;background:white;padding:8px 13px;border-radius:12px;border:1px solid #e7ebf3}
+.avatar{width:34px;height:34px;border-radius:50%;background:#5146d9;color:white;display:grid;place-items:center;font-weight:800}
+.content{max-width:1200px;margin:auto}
+.welcome h1{font-size:30px}.welcome p{margin-top:6px;color:#718096}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:28px 0}
+.card{background:white;border:1px solid #e7ebf3;border-radius:16px;padding:20px}
+.stat-label{color:#718096;font-size:13px}.stat-value{font-size:28px;font-weight:800;margin-top:7px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:28px 0 15px}
+.books{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.book{background:white;border:1px solid #e7ebf3;border-radius:16px;padding:14px}
+.cover{height:170px;border-radius:10px;background:linear-gradient(145deg,#242f78,#6c63e8);display:grid;place-items:center;color:white;font-size:38px;font-weight:800;margin-bottom:14px}
+.book h3{font-size:15px;margin-bottom:5px}.book p{font-size:12px;color:#718096}
+.badge{display:inline-block;font-size:10px;font-weight:800;padding:5px 8px;border-radius:20px;background:#e8f8ef;color:#16834b;margin:10px 0}
+.small-btn{background:#eeedff;color:#5146d9;padding:9px 12px;border-radius:8px;font-size:12px;font-weight:800;width:100%}
+
+/* Search/detail */
+.searchbar{display:flex;gap:10px;margin:22px 0}
+.searchbar input{background:white}.searchbar button{width:130px;background:#5146d9;color:white;border-radius:10px;font-weight:700}
+.filters{display:flex;gap:8px;margin-bottom:18px}.filter{background:white;border:1px solid #dce2ee;padding:8px 14px;border-radius:20px;font-size:12px}.filter.active{background:#5146d9;color:white}
+.detail{display:grid;grid-template-columns:320px 1fr;gap:35px;max-width:950px}
+.detail .cover{height:420px;font-size:70px}
+.detail h1{font-size:38px;margin-bottom:8px}.detail h3{margin:25px 0 8px}.detail-info{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.pill{padding:8px 12px;background:#f0f2f8;border-radius:20px;font-size:12px;font-weight:700}
+.action-row{display:flex;gap:12px}.action-row button{width:auto;padding:13px 22px}
+.success{max-width:600px;margin:70px auto;text-align:center}.success-icon{width:82px;height:82px;border-radius:50%;background:#e8f8ef;color:#16834b;font-size:45px;display:grid;place-items:center;margin:0 auto 22px}.success h1{font-size:34px;margin-bottom:10px}.confirm-card{margin:30px 0;text-align:left}.confirm-row{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #edf0f5;font-size:14px}
+
+/* Responsive */
+@media(max-width:900px){
+.login{display:block}.login-left,.login-right{width:100%}.login-left{min-height:45vh;padding:35px}.hero h1{font-size:38px}.sidebar{width:190px}.main{margin-left:190px;width:calc(100% - 190px);padding:25px}.stats,.books{grid-template-columns:repeat(2,1fr)}.detail{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section id="login" class="screen login active">
+  <div class="login-left">
+    <div class="brand">📚 SMART DIGITAL <span>LIBRARY</span></div>
+    <div class="hero">
+      <small>SMART CAMPUS EXPERIENCE</small>
+      <h1>Knowledge, now within reach.</h1>
+      <p>Discover, borrow and manage your library journey from one intelligent digital space.</p>
+    </div>
+    <div class="book-visual">📚</div>
+  </div>
+  <div class="login-right">
+    <div class="login-card">
+      <div class="eyebrow">STUDENT PORTAL</div>
+      <h2>Welcome back</h2>
+      <p class="muted">Your campus library, smarter and simpler.</p>
+      <form class="form" onsubmit="login(event)">
+        <label>Student ID / Email</label>
+        <input id="email" value="student@gla.ac.in" required>
+        <label>Password</label>
+        <input type="password" value="password" required>
+        <div class="login-row"><span class="muted">☑ Remember me</span><span class="text-link">Forgot Password?</span></div>
+        <button class="primary">LOGIN →</button>
+      </form>
+      <div class="divider">OR</div>
+      <button class="outline" onclick="login()">VIEW DEMO DASHBOARD</button>
+    </div>
+  </div>
+</section>
+
+<!-- APP SHELL -->
+<section id="app" class="screen app">
+  <aside class="sidebar">
+    <div class="brand">📚 SMART DIGITAL <span>LIBRARY</span></div>
+    <nav class="nav">
+      <button data-page="dashboard" onclick="showPage('dashboard')" class="active">📊 Dashboard</button>
+      <button data-page="search" onclick="showPage('search')">🔍 Search Books</button>
+      <button data-page="mybooks" onclick="showPage('mybooks')">📚 My Books</button>
+      <button data-page="history" onclick="showPage('mybooks')">🕘 Borrowing History</button>
+      <button>🔔 Notifications</button>
+      <button>⚙ Settings</button>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h2 id="pageTitle">Student Dashboard</h2>
+      <div class="profile"><span>🔔</span><div class="avatar">I</div><strong>Ishaan</strong></div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="content page">
+      <div class="welcome"><h1>Good Morning, Ishaan 👋</h1><p>Here’s your library overview.</p></div>
+      <div class="stats">
+        <div class="card"><span class="stat-label">Total Books</span><div class="stat-value">1,250</div></div>
+        <div class="card"><span class="stat-label">Currently Borrowed</span><div class="stat-value">3</div></div>
+        <div class="card"><span class="stat-label">Due Soon</span><div class="stat-value">1</div></div>
+        <div class="card"><span class="stat-label">Overdue</span><div class="stat-value">0</div></div>
+      </div>
+      <div class="card">
+        <h3>Search for a book</h3>
+        <div class="searchbar"><input placeholder="Search by title, author or ISBN..." onclick="showPage('search')"><button onclick="showPage('search')">Search</button></div>
+      </div>
+      <div class="section-head"><h2>Popular Books</h2><button class="text-link" onclick="showPage('search')">View all</button></div>
+      <div class="books" id="popularBooks"></div>
+    </div>
+
+    <!-- Search -->
+    <div id="search" class="content page" style="display:none">
+      <h1>Find Your Next Book</h1>
+      <p class="muted" style="margin-top:6px">Search the digital library catalogue.</p>
+      <div class="searchbar"><input id="bookSearch" placeholder="Search by title, author or ISBN..." oninput="filterBooks()"><button onclick="filterBooks()">Search</button></div>
+      <div class="filters"><button class="filter active">All</button><button class="filter">Available</button><button class="filter">Issued</button><button class="filter">Programming</button></div>
+      <div class="books" id="allBooks"></div>
+    </div>
+
+    <!-- Detail -->
+    <div id="detail" class="content page" style="display:none">
+      <button class="text-link" onclick="showPage('search')" style="margin-bottom:20px">← Back to Search</button>
+      <div class="detail">
+        <div class="cover">CC</div>
+        <div>
+          <h1>Clean Code</h1><p class="muted">Robert C. Martin</p>
+          <div class="detail-info"><span class="pill">⭐ 4.8</span><span class="pill">Programming</span><span class="pill">Available</span></div>
+          <p class="muted" style="line-height:1.8">A practical guide to writing clean, readable and maintainable software. Learn principles and practices that help developers build better systems.</p>
+          <h3>Availability</h3><p>3 copies available</p>
+          <h3>ISBN</h3><p>978-0132350884</p>
+          <div class="action-row"><button class="primary" onclick="issueBook()">ISSUE BOOK</button><button class="outline" onclick="showPage('search')">BACK</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirmation -->
+    <div id="confirmation" class="content page" style="display:none">
+      <div class="success">
+        <div class="success-icon">✓</div>
+        <h1>Book Issued Successfully!</h1>
+        <p class="muted">Clean Code has been added to your borrowed books.</p>
+        <div class="card confirm-card">
+          <div class="confirm-row"><strong>Book</strong><span>Clean Code</span></div>
+          <div class="confirm-row"><strong>Issue Date</strong><span>09 Oct 2026</span></div>
+          <div class="confirm-row"><strong>Due Date</strong><span>25 Oct 2026</span></div>
+          <div class="confirm-row"><strong>Status</strong><span style="color:#16834b;font-weight:800">Issued</span></div>
+        </div>
+        <div class="action-row"><button class="primary" onclick="showPage('mybooks')">GO TO MY BOOKS</button><button class="outline" onclick="showPage('search')">CONTINUE BROWSING</button></div>
+      </div>
+    </div>
+
+    <!-- My Books -->
+    <div id="mybooks" class="content page" style="display:none">
+      <h1>My Books</h1><p class="muted" style="margin-top:6px">Manage your currently borrowed books.</p>
+      <div class="section-head"><h2>Currently Borrowed</h2></div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <table style="width:100%;border-collapse:collapse">
+          <thead><tr style="text-align:left;background:#f8f9fc"><th style="padding:15px">Book</th><th>Author</th><th>Issued</th><th>Due</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td style="padding:16px;font-weight:700">Clean Code</td><td>Robert C. Martin</td><td>09 Oct 2026</td><td>25 Oct 2026</td><td style="color:#16834b;font-weight:700">Active</td></tr>
+            <tr><td style="padding:16px;font-weight:700">The Pragmatic Programmer</td><td>Andrew Hunt</td><td>01 Oct 2026</td><td>18 Oct 2026</td><td style="color:#16834b;font-weight:700">Active</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="section-head"><h2>Borrowing History</h2></div>
+      <div class="card">
+        <p style="padding:12px 0;border-bottom:1px solid #edf0f5">Python Basics — <span class="muted">01 Sep → 15 Sep 2026</span> — <strong style="color:#16834b">Returned</strong></p>
+        <p style="padding:12px 0">DBMS Fundamentals — <span class="muted">10 Sep → 24 Sep 2026</span> — <strong style="color:#16834b">Returned</strong></p>
+      </div>
+    </div>
+  </main>
+</section>
+
+<script>
+const books=[
+ {title:"Clean Code",author:"Robert C. Martin",cat:"Programming",cover:"CC"},
+ {title:"The Pragmatic Programmer",author:"Andrew Hunt",cat:"Programming",cover:"PP"},
+ {title:"Atomic Habits",author:"James Clear",cat:"Self Development",cover:"AH"},
+ {title:"Introduction to Algorithms",author:"T. Cormen",cat:"Computer Science",cover:"IA"}
+];
+function login(e){if(e)e.preventDefault();document.getElementById('login').classList.remove('active');document.getElementById('app').classList.add('active');showPage('dashboard')}
+function card(b){return `<div class="book"><div class="cover">${b.cover}</div><h3>${b.title}</h3><p>${b.author}</p><span class="badge">● Available</span><button class="small-btn" onclick="showPage('detail')">VIEW DETAILS</button></div>`}
+document.getElementById('popularBooks').innerHTML=books.map(card).join('');
+document.getElementById('allBooks').innerHTML=books.map(card).join('');
+function showPage(id){
+ document.querySelectorAll('.page').forEach(x=>x.style.display='none');
+ const el=document.getElementById(id); if(el)el.style.display='block';
+ const titles={dashboard:'Student Dashboard',search:'Search Books',detail:'Book Details',confirmation:'Issue Confirmation',mybooks:'My Books'};
+ document.getElementById('pageTitle').textContent=titles[id]||'Smart Digital Library';
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id || (id==='mybooks'&&b.dataset.page==='history')));
+ window.scrollTo(0,0);
+}
+function issueBook(){showPage('confirmation')}
+function filterBooks(){
+ const q=document.getElementById('bookSearch').value.toLowerCase();
+ document.getElementById('allBooks').innerHTML=books.filter(b=>(b.title+b.author+b.cat).toLowerCase().includes(q)).map(card).join('');
+}
+</script>
+</body>
+</html>
